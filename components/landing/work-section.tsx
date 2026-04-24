@@ -1,26 +1,31 @@
-'use client'
 import type { SiteContent } from '@/lib/site-content'
 
-export function WorkSection({ content }: { content: SiteContent['portfolio'] }) {
+export function WorkSection({ content }: { content: SiteContent['focus'] }) {
   return (
-    <section id='work' className='py-24 lg:py-32 border-t border-foreground/10'>
-      <div className='max-w-[1400px] mx-auto px-6 lg:px-12'>
-        <div className='mb-8'>
-          <span className='inline-flex items-center gap-3 text-sm font-mono text-muted-foreground'>
-            <span className='w-8 h-px bg-foreground/30' />
-            {content.label}
-          </span>
+    <section id='fit' className='section-spacing'>
+      <div className='section-shell'>
+        <div className='mb-10'>
+          <span className='eyebrow'>{content.eyebrow}</span>
+          <h2 className='section-title mt-6 max-w-3xl'>{content.title}</h2>
+          <p className='section-copy mt-5'>{content.intro}</p>
         </div>
-        <h2 className='text-5xl lg:text-7xl font-display mb-16 tracking-tight'>{content.headline}</h2>
-        <div className='grid gap-px bg-foreground/10 md:grid-cols-2'>
+
+        <div className='grid gap-5 lg:grid-cols-3'>
           {content.items.map((item) => (
-            <div key={item.id} className='bg-background p-8'>
-              <span className='inline-block px-3 py-1 border border-foreground/20 rounded text-xs font-mono text-muted-foreground mb-6'>
-                {item.tag}
-              </span>
-              <h3 className='text-2xl font-display mb-3 tracking-tight'>{item.title}</h3>
-              <p className='text-muted-foreground'>{item.description}</p>
-            </div>
+            <article key={item.title} className='panel h-full p-6 sm:p-7'>
+              <p className='text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground'>
+                {item.audience}
+              </p>
+              <h3 className='mt-4 font-display text-3xl leading-tight tracking-tight'>{item.title}</h3>
+              <p className='mt-4 text-sm leading-7 text-muted-foreground'>{item.summary}</p>
+              <ul className='mt-6 space-y-3'>
+                {item.deliverables.map((deliverable) => (
+                  <li key={deliverable} className='rounded-2xl border border-line bg-white/80 px-4 py-3 text-sm'>
+                    {deliverable}
+                  </li>
+                ))}
+              </ul>
+            </article>
           ))}
         </div>
       </div>

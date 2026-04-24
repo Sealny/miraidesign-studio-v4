@@ -1,95 +1,90 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Button } from '@/components/ui/button'
+import Link from 'next/link'
+import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import type { SiteContent } from '@/lib/site-content'
 
-const navLinks = [
-  { name: 'Work', href: '#work' },
-  { name: 'Services', href: '#services' },
-  { name: 'About', href: '#about' },
-  { name: 'Contact', href: '#contact' },
-]
+type NavigationProps = {
+  brand: SiteContent['brand']
+  nav: SiteContent['nav']
+}
 
-export function Navigation() {
-  const [isScrolled, setIsScrolled] = useState(false)
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20)
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+export function Navigation({ brand, nav }: NavigationProps) {
+  const [open, setOpen] = useState(false)
 
   return (
-    <header
-      className={`fixed z-50 transition-all duration-500 ${
-        isScrolled ? 'top-4 left-4 right-4' : 'top-0 left-0 right-0'
-      }`}
-    >
-      <nav
-        className={`mx-auto transition-all duration-500 ${
-          isScrolled || isMobileMenuOpen
-            ? 'bg-background/80 backdrop-blur-xl border border-foreground/10 rounded-2xl shadow-lg max-w-[1200px]'
-            : 'bg-transparent max-w-[1400px]'
-        }`}
-      >
-        <div
-          className={`flex items-center justify-between transition-all duration-500 px-6 lg:px-8 ${
-            isScrolled ? 'h-14' : 'h-20'
-          }`}
-        >
-          <a href='#' className='flex items-center gap-2'>
-            <span className={`font-display transition-all duration-500 ${isScrolled ? 'text-xl' : 'text-2xl'}`}>
-              Mirai
+    <header className='sticky top-0 z-50 px-4 py-4 sm:px-6'>
+      <div className='section-shell'>
+        <div className='panel flex items-center justify-between px-5 py-4 sm:px-6'>
+          <Link href='/' className='flex items-center gap-3' aria-label={`${brand.name} home`}>
+            <span className='inline-flex h-11 w-11 items-center justify-center rounded-full bg-emerald-700 text-sm font-bold uppercase tracking-[0.2em] text-white'>
+              M
             </span>
-          </a>
+            <div>
+              <p className='font-display text-xl leading-none'>{brand.shortName}</p>
+              <p className='text-xs uppercase tracking-[0.2em] text-muted-foreground'>Design Studio</p>
+            </div>
+          </Link>
 
-          <div className='hidden md:flex items-center gap-12'>
-            {navLinks.map((link) => (
+          <nav className='hidden items-center gap-8 lg:flex' aria-label='Primary'>
+            {nav.links.map((link) => (
               <a
-                key={link.name}
+                key={link.href}
                 href={link.href}
-                className='text-sm text-foreground/70 hover:text-foreground transition-colors'
+                className='text-sm font-medium text-muted-foreground transition hover:text-foreground'
               >
-                {link.name}
+                {link.label}
               </a>
             ))}
-          </div>
+          </nav>
 
-          <div className='hidden md:block'>
-            <Button size='sm' className='bg-foreground hover:bg-foreground/90 text-background rounded-full'>
-              Start a project
-            </Button>
+          <div className='hidden lg:block'>
+            <a href={nav.cta.href} className={buttonVariants({ size: 'sm' })}>
+              {nav.cta.label}
+            </a>
           </div>
 
           <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className='md:hidden p-2'
+            type='button'
+            className='inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white/80 lg:hidden'
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls='mobile-nav'
+            aria-label={open ? 'Close menu' : 'Open menu'}
           >
-            {isMobileMenuOpen ? <X className='w-6 h-6' /> : <Menu className='w-6 h-6' />}
+            {open ? <X className='h-5 w-5' /> : <Menu className='h-5 w-5' />}
           </button>
         </div>
-      </nav>
 
-      {isMobileMenuOpen && (
-        <div className='md:hidden fixed inset-0 bg-background z-40 top-20'>
-          <div className='flex flex-col gap-8 px-8 pt-8'>
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className='text-3xl font-display'
-              >
-                {link.name}
-              </a>
-            ))}
+        <div
+          id='mobile-nav'
+          className={cn(
+            'overflow-hidden transition-[max-height,opacity] duration-300 lg:hidden',
+            open ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0',
+          )}
+        >
+          <div className='panel mt-3 space-y-3 px-5 py-5'>
+            <nav className='flex flex-col gap-2' aria-label='Mobile'>
+              {nav.links.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className='rounded-2xl px-4 py-3 text-base font-medium transition hover:bg-foreground/5'
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+            <a href={nav.cta.href} className={buttonVariants({ className: 'w-full', size: 'md' })}>
+              {nav.cta.label}
+            </a>
           </div>
         </div>
-      )}
+      </div>
     </header>
   )
 }
